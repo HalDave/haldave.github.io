@@ -3,26 +3,32 @@ import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import Divider from '@mui/material/Divider';
 import Grid from '@mui/material/Grid';
+import MenuItem from '@mui/material/MenuItem';
+import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import CurrentReadCard from '../../UI/CurrentReadCard/CurrentReadCard';
 import BookSearchAutocomplete from '../../UI/BookSearchAutocomplete/BookSearchAutocomplete';
 import FeedbackSnackbar from '../../UI/FeedbackSnackbar/FeedbackSnackbar';
 import BookCard from '../../UI/BookCard/BookCard';
 import GridDensityToggle from '../../UI/GridDensityToggle/GridDensityToggle';
+import CompletionDialog from '../../UI/CompletionDialog/CompletionDialog';
+import { BookSearchResult, BookStatus } from '../../Types/types';
 import useGridDensity from '../../Services/hooks/useGridDensity';
 import { useBookSearch } from '../../Services/hooks/books/useBookSearch';
 import { useAddCurrentRead } from '../../Services/hooks/books/useAddCurrentRead';
-import { useAddPendingBook } from '../../Services/hooks/books/useAddPendingBook';
+import { useAddBook } from '../../Services/hooks/books/useAddBook';
 import { useCurrentRead } from '../../Services/hooks/books/useCurrentRead';
 import { useBooks } from '../../Services/hooks/books/useBooks';
 
 const BooksDashboard = () => {
   const [inputValue, setInputValue] = useState('');
   const [tbrInput, setTbrInput] = useState('');
+  const [status, setStatus] = useState<BookStatus>('Pending');
+  const [completedBook, setCompletedBook] = useState<BookSearchResult | null>(null);
   const { data: bookResults, isLoading: isSearching } = useBookSearch(inputValue);
   const { data: tbrResults, isLoading: isTbrSearching } = useBookSearch(tbrInput);
   const { addCurrentRead, isLoading: isSaving, error: saveError, success } = useAddCurrentRead();
-  const { addPendingBook, isLoading: isTbrSaving, error: tbrError, success: tbrSuccess } = useAddPendingBook();
+  const { addBook, isLoading: isTbrSaving, error: tbrError, success: tbrSuccess } = useAddBook();
   const { currentRead, isLoading: isLoadingCurrent } = useCurrentRead();
   const { books, isLoading: isLoadingBooks } = useBooks();
   const { density, setDensity } = useGridDensity();
@@ -46,13 +52,34 @@ const BooksDashboard = () => {
 
       <Divider sx={{ my: 4 }} />
 
-      <Typography variant="h5" sx={{ mb: 2 }}>To Be Read</Typography>
+      <Typography variant="h5" sx={{ mb: 2 }}>Add a book</Typography>
+      <TextField
+        select
+        label="Status"
+        value={status}
+        onChange={(event) => setStatus(event.target.value as BookStatus)}
+        sx={{ mb: 2, minWidth: 180 }}
+      >
+        <MenuItem value="Reading">Reading</MenuItem>
+        <MenuItem value="Completed">Completed</MenuItem>
+        <MenuItem value="OnHold">On Hold</MenuItem>
+        <MenuItem value="Pending">Pending</MenuItem>
+      </TextField>
       <BookSearchAutocomplete
         inputValue={tbrInput}
         options={tbrResults}
         isLoading={isTbrSearching || isTbrSaving}
         onInputChange={setTbrInput}
-        onSelect={addPendingBook}
+        onSelect={(book) => status === 'Completed' ? setCompletedBook(book) : addBook(book, status)}
+      />
+      <CompletionDialog
+        open={completedBook !== null}
+        onClose={() => setCompletedBook(null)}
+        isLoading={isTbrSaving}
+        onConfirm={(rating, opinion) => {
+          if (completedBook) addBook(completedBook, 'Completed', rating, opinion);
+          setCompletedBook(null);
+        }}
       />
 
       <Divider sx={{ my: 4 }} />
@@ -73,7 +100,7 @@ const BooksDashboard = () => {
 
       <FeedbackSnackbar open={success} message="Book saved as current read!" severity="success" />
       <FeedbackSnackbar open={!!saveError} message={saveError ?? ''} severity="error" autoHideDuration={4000} />
-      <FeedbackSnackbar open={tbrSuccess} message="Book added to To Be Read list!" severity="success" />
+      <FeedbackSnackbar open={tbrSuccess} message="Book added to the list!" severity="success" />
       <FeedbackSnackbar open={!!tbrError} message={tbrError ?? ''} severity="error" autoHideDuration={4000} />
     </>
   );

@@ -1,16 +1,16 @@
 import { useState } from "react";
 import { useQueryClient } from "react-query";
-import { GameSearchResult } from "../../../Types/types";
+import { GameSearchResult, GameStatus } from "../../../Types/types";
 
 const TOKEN_KEY = "dashboard_token";
 
-export const useAddPendingGame = () => {
+export const useAddGame = () => {
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
-  const addPendingGame = async (game: GameSearchResult) => {
+  const addGame = async (game: GameSearchResult, status: GameStatus, rating?: number, opinion?: string) => {
     setIsLoading(true);
     setError(null);
     setSuccess(false);
@@ -31,7 +31,9 @@ export const useAddPendingGame = () => {
             title: game.title,
             developer: game.developer,
             image: game.thumbnail ?? "",
-            status: "Pending",
+            status,
+            ...(rating !== undefined && { rating }),
+            ...(opinion && { opinion }),
           }),
         }
       );
@@ -39,6 +41,7 @@ export const useAddPendingGame = () => {
         setError("Failed to save game");
       } else {
         setSuccess(true);
+        queryClient.invalidateQueries("currentGame");
         queryClient.invalidateQueries("Hobbies");
       }
     } catch {
@@ -48,5 +51,5 @@ export const useAddPendingGame = () => {
     }
   };
 
-  return { addPendingGame, isLoading, error, success };
+  return { addGame, isLoading, error, success };
 };

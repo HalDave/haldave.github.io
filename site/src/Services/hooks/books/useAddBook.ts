@@ -1,16 +1,16 @@
 import { useState } from "react";
 import { useQueryClient } from "react-query";
-import { BookSearchResult } from "../../../Types/types";
+import { BookSearchResult, BookStatus } from "../../../Types/types";
 
 const TOKEN_KEY = "dashboard_token";
 
-export const useAddPendingBook = () => {
+export const useAddBook = () => {
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
-  const addPendingBook = async (book: BookSearchResult) => {
+  const addBook = async (book: BookSearchResult, status: BookStatus, rating?: number, opinion?: string) => {
     setIsLoading(true);
     setError(null);
     setSuccess(false);
@@ -32,7 +32,9 @@ export const useAddPendingBook = () => {
             title: book.title,
             author: book.author,
             image: book.thumbnail ?? "",
-            status: "Pending",
+            status,
+            ...(rating !== undefined && { rating }),
+            ...(opinion && { opinion }),
           }),
         }
       );
@@ -40,6 +42,7 @@ export const useAddPendingBook = () => {
         setError("Failed to save book");
       } else {
         setSuccess(true);
+        queryClient.invalidateQueries("currentRead");
         queryClient.invalidateQueries("Hobbies");
       }
     } catch {
@@ -49,5 +52,5 @@ export const useAddPendingBook = () => {
     }
   };
 
-  return { addPendingBook, isLoading, error, success };
+  return { addBook, isLoading, error, success };
 };

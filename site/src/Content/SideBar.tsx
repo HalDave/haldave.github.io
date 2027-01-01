@@ -55,6 +55,7 @@ export default function SideBar({isMobile, mobileOpen, onClose}: SideBarProps) {
                 <ListItemButton
                   component={Link}
                   to={getPage(text).link}
+                  onClick={isMobile ? onClose : undefined}
                   aria-current={location.pathname === getPage(text).link ? 'page' : undefined}
                 >
                   <ListItemIcon>

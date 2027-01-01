@@ -49,7 +49,7 @@ function App() {
           <Sidebar
             mobileOpen={mobileOpen}
             isMobile={isMobile}
-            onClose={handleDrawerToggle}
+            onClose={() => setMobileOpen(false)}
           />
           <div className={`${styles.mainArea}${!isMobile ? ` ${styles.desktop}` : ""}`}>
             <div id="main-content" className={styles.contentContainer}>

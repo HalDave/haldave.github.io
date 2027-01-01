@@ -19,8 +19,10 @@ import { useAddCurrentRead } from '../../Services/hooks/books/useAddCurrentRead'
 import { useAddBook } from '../../Services/hooks/books/useAddBook';
 import { useCurrentRead } from '../../Services/hooks/books/useCurrentRead';
 import { useBooks } from '../../Services/hooks/books/useBooks';
+import { useLanguage } from '../../Services/Language';
 
 const BooksDashboard = () => {
+  const { t } = useLanguage();
   const [inputValue, setInputValue] = useState('');
   const [tbrInput, setTbrInput] = useState('');
   const [status, setStatus] = useState<BookStatus>('Pending');
@@ -35,7 +37,7 @@ const BooksDashboard = () => {
 
   return (
     <>
-      <Typography variant="h5" sx={{ mb: 2 }}>Currently reading</Typography>
+      <Typography variant="h5" sx={{ mb: 2 }}>{t("currentlyReading")}</Typography>
       {isLoadingCurrent ? (
         <CircularProgress />
       ) : currentRead ? (
@@ -52,18 +54,18 @@ const BooksDashboard = () => {
 
       <Divider sx={{ my: 4 }} />
 
-      <Typography variant="h5" sx={{ mb: 2 }}>Add a book</Typography>
+      <Typography variant="h5" sx={{ mb: 2 }}>{t("addABook")}</Typography>
       <TextField
         select
-        label="Status"
+        label={t("status")}
         value={status}
         onChange={(event) => setStatus(event.target.value as BookStatus)}
         sx={{ mb: 2, minWidth: 180 }}
       >
-        <MenuItem value="Reading">Reading</MenuItem>
-        <MenuItem value="Completed">Completed</MenuItem>
-        <MenuItem value="OnHold">On Hold</MenuItem>
-        <MenuItem value="Pending">Pending</MenuItem>
+        <MenuItem value="Reading">{t("reading")}</MenuItem>
+        <MenuItem value="Completed">{t("completed")}</MenuItem>
+        <MenuItem value="OnHold">{t("onHold")}</MenuItem>
+        <MenuItem value="Pending">{t("pending")}</MenuItem>
       </TextField>
       <BookSearchAutocomplete
         inputValue={tbrInput}
@@ -98,10 +100,10 @@ const BooksDashboard = () => {
         </>
       )}
 
-      <FeedbackSnackbar open={success} message="Book saved as current read!" severity="success" />
-      <FeedbackSnackbar open={!!saveError} message={saveError ?? ''} severity="error" autoHideDuration={4000} />
-      <FeedbackSnackbar open={tbrSuccess} message="Book added to the list!" severity="success" />
-      <FeedbackSnackbar open={!!tbrError} message={tbrError ?? ''} severity="error" autoHideDuration={4000} />
+      <FeedbackSnackbar open={success} message={t("bookSavedAsCurrentRead")} severity="success" />
+      <FeedbackSnackbar open={!!saveError} message={saveError ? t(saveError) : ''} severity="error" autoHideDuration={4000} />
+      <FeedbackSnackbar open={tbrSuccess} message={t("bookAddedToTheList")} severity="success" />
+      <FeedbackSnackbar open={!!tbrError} message={tbrError ? t(tbrError) : ''} severity="error" autoHideDuration={4000} />
     </>
   );
 };

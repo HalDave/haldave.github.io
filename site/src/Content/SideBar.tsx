@@ -11,6 +11,7 @@ import Tooltip from '@mui/material/Tooltip';
 import LockIcon from '@mui/icons-material/Lock';
 import { Link, useLocation } from "react-router-dom";
 import { getPage } from '../Services/PageService';
+import { useLanguage } from '../Services/Language';
 
 const drawerWidth = 240;
 
@@ -21,13 +22,14 @@ interface SideBarProps {
 }
 
 export default function SideBar({isMobile, mobileOpen, onClose}: SideBarProps) {
+  const { t } = useLanguage();
   const drawerVariant = isMobile ? "temporary" : "permanent";
   const location = useLocation();
 
   return (
     <Drawer
       variant={drawerVariant}
-      aria-label="Navigation menu"
+      aria-label={t("navigationMenu")}
       sx={{
         width: drawerWidth,
         flexShrink: 0,
@@ -45,8 +47,8 @@ export default function SideBar({isMobile, mobileOpen, onClose}: SideBarProps) {
                 secondaryAction={
                   text === 'Dashboard'
                     ? (
-                      <Tooltip title="Protected – login required">
-                        <LockIcon fontSize="small" color="disabled" aria-label="Protected – login required" />
+                      <Tooltip title={t("protectedLoginRequired")}>
+                        <LockIcon fontSize="small" color="disabled" aria-label={t("protectedLoginRequired")} />
                       </Tooltip>
                     )
                     : null
@@ -61,7 +63,7 @@ export default function SideBar({isMobile, mobileOpen, onClose}: SideBarProps) {
                   <ListItemIcon>
                     {getPage(text).icon}
                   </ListItemIcon>
-                  <ListItemText primary={getPage(text).title} />
+                  <ListItemText primary={t(getPage(text).title)} />
                 </ListItemButton>
               </ListItem>
             ))}

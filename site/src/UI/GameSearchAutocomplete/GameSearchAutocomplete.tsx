@@ -5,6 +5,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import { GameSearchResult } from '../../Types/types';
+import { useLanguage } from '../../Services/Language';
 
 interface Props {
   inputValue: string;
@@ -14,7 +15,9 @@ interface Props {
   onSelect: (game: GameSearchResult) => void;
 }
 
-const GameSearchAutocomplete = ({ inputValue, options, isLoading, onInputChange, onSelect }: Props) => (
+const GameSearchAutocomplete = ({ inputValue, options, isLoading, onInputChange, onSelect }: Props) => {
+  const { t } = useLanguage();
+  return (
   <Autocomplete<GameSearchResult, false, false, true>
     freeSolo
     filterOptions={(x) => x}
@@ -53,7 +56,7 @@ const GameSearchAutocomplete = ({ inputValue, options, isLoading, onInputChange,
     renderInput={(params) => (
       <TextField
         {...params}
-        label="Search games"
+        label={t("searchGames")}
         variant="outlined"
         InputProps={{
           ...params.InputProps,
@@ -67,6 +70,7 @@ const GameSearchAutocomplete = ({ inputValue, options, isLoading, onInputChange,
       />
     )}
   />
-);
+  );
+};
 
 export default GameSearchAutocomplete;

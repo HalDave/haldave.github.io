@@ -17,13 +17,13 @@ export const useLogin = () => {
         }
       );
       if (!res.ok) {
-        setError(res.status === 429 ? "Too many attempts. Try again later." : "Sign-in failed. Check your password and code.");
+        setError(res.status === 429 ? "tooManyAttemptsTryAgainLater" : "signInFailedCheckYourPasswordAndCode");
         return null;
       }
       const { token } = await res.json();
       return token as string;
     } catch {
-      setError("Connection error");
+      setError("connectionError");
       return null;
     } finally {
       setIsLoading(false);

@@ -5,6 +5,7 @@ import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import { BookSearchResult } from '../../Types/types';
+import { useLanguage } from '../../Services/Language';
 
 interface Props {
   inputValue: string;
@@ -14,7 +15,9 @@ interface Props {
   onSelect: (book: BookSearchResult) => void;
 }
 
-const BookSearchAutocomplete = ({ inputValue, options, isLoading, onInputChange, onSelect }: Props) => (
+const BookSearchAutocomplete = ({ inputValue, options, isLoading, onInputChange, onSelect }: Props) => {
+  const { t } = useLanguage();
+  return (
   <Autocomplete<BookSearchResult, false, false, true>
     freeSolo
     filterOptions={(x) => x}
@@ -53,7 +56,7 @@ const BookSearchAutocomplete = ({ inputValue, options, isLoading, onInputChange,
     renderInput={(params) => (
       <TextField
         {...params}
-        label="Search books"
+        label={t("searchBooks")}
         variant="outlined"
         InputProps={{
           ...params.InputProps,
@@ -67,6 +70,7 @@ const BookSearchAutocomplete = ({ inputValue, options, isLoading, onInputChange,
       />
     )}
   />
-);
+  );
+};
 
 export default BookSearchAutocomplete;

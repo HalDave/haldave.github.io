@@ -5,9 +5,10 @@ import Chip from '@mui/material/Chip';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
 import Image from './Image/Image';
+import { useLanguage } from '../Services/Language';
 
 export default function BottomBar({isDarkTheme}: {isDarkTheme: boolean}) {
-  console.log(isDarkTheme)
+  const { t } = useLanguage();
   return (
     <AppBar position="static" color="primary" sx={{ paddingBottom: 1 }}>
         <Toolbar variant="dense" sx={{ display: "flex", flexDirection: { xs: 'column', sm: 'row' }, alignItems: { xs: 'flex-start', sm: 'center' }, width: "100%", minHeight: 'auto !important', paddingTop: { xs: 1, sm: 0 }, paddingBottom: { xs: 1, sm: 0 } }}>
@@ -19,7 +20,7 @@ export default function BottomBar({isDarkTheme}: {isDarkTheme: boolean}) {
             gap: 1,
           }}>
             <Typography variant="body2" color="inherit" component="div">
-              Powered by:
+              {t("poweredBy")}
             </Typography>
             <Chip
               label="Google Books"
@@ -55,7 +56,7 @@ export default function BottomBar({isDarkTheme}: {isDarkTheme: boolean}) {
             gap: 1,
           }}>
             <Typography variant="body2" color="inherit" component="div">
-              This site uses:
+              {t("thisSiteUses")}
             </Typography>
             <Image isDarkTheme src={'/ReactLogo.png'} alt={"React"} title={"React"} />
             <Image isDarkTheme src={'/TsLogo.png'} alt={"TypeScript"} title={"TypeScript"} />
@@ -65,6 +66,9 @@ export default function BottomBar({isDarkTheme}: {isDarkTheme: boolean}) {
             <Image isDarkTheme src={'/CosmosdbLogo.png'} alt={"Cosmosdb"} title={"Cosmosdb"} />
           </Box>
         </Toolbar>
+        <Typography variant="caption" component="p" sx={{ px: 4, mb: 0 }}>
+          {t("cookie.disclosure")}
+        </Typography>
       </AppBar>
   );
 }

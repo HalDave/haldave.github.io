@@ -37,14 +37,14 @@ export const useAddCurrentRead = () => {
         }
       );
       if (!res.ok) {
-        setError("Failed to save book");
+        setError("failedToSaveBook");
       } else {
         setSuccess(true);
         queryClient.invalidateQueries("currentRead");
         queryClient.invalidateQueries("Hobbies");
       }
     } catch {
-      setError("Connection error");
+      setError("connectionError");
     } finally {
       setIsLoading(false);
     }

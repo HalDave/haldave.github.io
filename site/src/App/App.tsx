@@ -15,6 +15,8 @@ import BottomBar from "../UI/BottomBar";
 import { QueryClientProvider } from "react-query";
 import { itemsQueryClient } from "../Services/api/ItemsQueryClient";
 import ProtectedRoute from "../UI/ProtectedRoute";
+import { LanguageProvider, useLanguage } from "../Services/Language";
+import { caES, esES, enUS } from "@mui/material/locale";
 
 const darkTheme = createTheme({
   palette: {
@@ -29,7 +31,12 @@ const lightTheme = createTheme({
 });
 
 function App() {
+  return <LanguageProvider><AppContent /></LanguageProvider>;
+}
+
+function AppContent() {
   const isDarkTheme = useThemeDetector();
+  const { language, t } = useLanguage();
   const { isMobile } = useScreenSize();
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
@@ -40,10 +47,10 @@ function App() {
   return (
     <div className={`App ${styles.appRoot}`}>
       <a href="#main-content" className={styles.skipLink}>
-        Skip to main content
+        {t("skipToMainContent")}
       </a>
       <QueryClientProvider client={itemsQueryClient}>
-        <ThemeProvider theme={isDarkTheme ? darkTheme : lightTheme}>
+        <ThemeProvider theme={createTheme(isDarkTheme ? darkTheme : lightTheme, { en: enUS, ca: caES, es: esES }[language])}>
           <CssBaseline />
           <TopBar onClick={handleDrawerToggle} />
           <Sidebar

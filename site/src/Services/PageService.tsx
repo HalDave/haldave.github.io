@@ -11,14 +11,14 @@ export const getPage = (pageName:string):{
 } => {
   switch (pageName) {
     case 'About':
-      return { icon: <HouseIcon />, link: '/', title: 'About' };
+      return { icon: <HouseIcon />, link: '/', title: "about" };
     case 'Work':
-      return { icon: <WorkIcon />, link: 'work', title: 'Work' };
+      return { icon: <WorkIcon />, link: 'work', title: "work" };
     case 'Hobbies':
-      return { icon: <VideogameAssetIcon />, link: 'hobbies', title: 'Interests' };
+      return { icon: <VideogameAssetIcon />, link: 'hobbies', title: "interests" };
     case 'Dashboard':
-      return { icon: <DashboardIcon />, link: 'dashboard', title: 'Dashboard' };
+      return { icon: <DashboardIcon />, link: 'dashboard', title: "dashboard" };
     default:
-      return { icon: <QuestionMarkIcon />, link: '/', title: 'Home' };
+      return { icon: <QuestionMarkIcon />, link: '/', title: "home" };
   }
 }

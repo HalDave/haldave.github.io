@@ -19,12 +19,13 @@ import useScreenSize from "../../Services/ScreenSize";
 import { useUpdateBookStatus } from "../../Services/hooks/books/useUpdateBookStatus";
 import { useDeleteBook } from "../../Services/hooks/books/useDeleteBook";
 import CompletionDialog from "../CompletionDialog/CompletionDialog";
+import { useLanguage } from "../../Services/Language";
 
 const statusLabel: Record<BookStatus, string> = {
-  Completed: "Completed",
-  OnHold: "On Hold",
-  Reading: "Reading",
-  Pending: "Pending",
+  Completed: "completed",
+  OnHold: "onHold",
+  Reading: "reading",
+  Pending: "pending",
 };
 
 const statusColor: Record<BookStatus, "success" | "warning" | "primary" | "default"> = {
@@ -34,25 +35,13 @@ const statusColor: Record<BookStatus, "success" | "warning" | "primary" | "defau
   Pending: "default",
 };
 
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
-
-const statusDateLabel = (status?: BookStatus, updatedAt?: string): string | null => {
-  if (!status || !updatedAt) return null;
-  const date = formatDate(updatedAt);
-  if (status === "Completed") return `Completed on ${date}`;
-  if (status === "OnHold") return `On Hold since ${date}`;
-  if (status === "Reading") return `Started ${date}`;
-  if (status === "Pending") return `Added ${date}`;
-  return null;
-};
-
 const gridItemSize: Record<GridDensity, { xs: number; sm: number; md: number; lg: number }> = {
   comfortable: { xs: 6, sm: 4, md: 3, lg: 2 },
   compact:     { xs: 4, sm: 3, md: 2, lg: 1 },
 };
 
 const BookCard = ({ item, showActions, density = 'comfortable' }: { item: ItemProps; showActions?: boolean; density?: GridDensity }) => {
+  const { t, language } = useLanguage();
   const { isMobile } = useScreenSize();
   const [expanded, setExpanded] = useState(false);
   const [completionOpen, setCompletionOpen] = useState(false);
@@ -60,6 +49,8 @@ const BookCard = ({ item, showActions, density = 'comfortable' }: { item: ItemPr
   const { deleteBook, isLoading: isDeleting } = useDeleteBook();
 
   const status = item.status as BookStatus | undefined;
+  const dateKey = status && { Completed: "completedOnDate", OnHold: "onHoldSinceDate", Reading: "startedDate", Pending: "addedDate" }[status];
+  const statusDate = dateKey && item.updatedAt ? t(dateKey, { date: new Date(item.updatedAt).toLocaleDateString(language, { day: "numeric", month: "short", year: "numeric" }) }) : null;
 
   const handleStatusChange = async (status: BookStatus) => {
     await updateStatus(item.id, status);
@@ -84,7 +75,7 @@ const BookCard = ({ item, showActions, density = 'comfortable' }: { item: ItemPr
         onClick={() => setExpanded(true)}
         role="button"
         tabIndex={0}
-        aria-label={`View details for ${item.title}`}
+        aria-label={t("viewDetailsForTitle", { title: item.title })}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
@@ -110,7 +101,7 @@ const BookCard = ({ item, showActions, density = 'comfortable' }: { item: ItemPr
           {status && (
             <Chip
               size="small"
-              label={statusLabel[status]}
+              label={t(statusLabel[status])}
               color={statusColor[status]}
               sx={{ mb: 0.5 }}
             />
@@ -126,7 +117,7 @@ const BookCard = ({ item, showActions, density = 'comfortable' }: { item: ItemPr
           <CardHeader
             title={item.title}
             action={
-              <IconButton aria-label="close" onClick={() => setExpanded(false)}>
+              <IconButton aria-label={t("close")} onClick={() => setExpanded(false)}>
                 <Close />
               </IconButton>
             }
@@ -143,14 +134,14 @@ const BookCard = ({ item, showActions, density = 'comfortable' }: { item: ItemPr
             )}
             {status && (
               <Chip
-                label={statusLabel[status]}
+                label={t(statusLabel[status])}
                 color={statusColor[status]}
                 sx={{ mb: 1 }}
               />
             )}
-            {statusDateLabel(status, item.updatedAt) && (
+            {statusDate && (
               <Typography variant="caption" display="block" color="text.secondary" sx={{ mt: 1, mb: 1 }}>
-                {statusDateLabel(status, item.updatedAt)}
+                {statusDate}
               </Typography>
             )}
             <Typography variant="body1">{item.opinion}</Typography>
@@ -165,7 +156,7 @@ const BookCard = ({ item, showActions, density = 'comfortable' }: { item: ItemPr
                   disabled={isLoading}
                   onClick={() => setCompletionOpen(true)}
                 >
-                  Completed
+                  {t("completed")}
                 </Button>
               )}
               {status && (status === 'OnHold' || status === 'Pending' || status === 'Completed') && (
@@ -176,7 +167,7 @@ const BookCard = ({ item, showActions, density = 'comfortable' }: { item: ItemPr
                   disabled={isLoading}
                   onClick={() => handleStatusChange('Reading')}
                 >
-                  {status === 'Completed' ? 'Re-read' : 'Resume Reading'}
+                  {t(status === "Completed" ? "reRead" : "resumeReading")}
                 </Button>
               )}
               {status === 'Reading' && (
@@ -187,11 +178,11 @@ const BookCard = ({ item, showActions, density = 'comfortable' }: { item: ItemPr
                   disabled={isLoading}
                   onClick={() => handleStatusChange('OnHold')}
                 >
-                  On Hold
+                  {t("onHold")}
                 </Button>
               )}
               <IconButton
-                aria-label="delete"
+                aria-label={t("delete")}
                 disabled={isDeleting}
                 onClick={handleDelete}
                 sx={{ color: "error.main", ml: "auto" }}

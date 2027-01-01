@@ -9,6 +9,7 @@ import Rating from '@mui/material/Rating';
 import Typography from '@mui/material/Typography';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
+import { useLanguage } from '../../Services/Language';
 
 interface Props {
   open: boolean;
@@ -18,6 +19,7 @@ interface Props {
 }
 
 const CompletionDialog = ({ open, onClose, onConfirm, isLoading }: Props) => {
+  const { t } = useLanguage();
   const [rating, setRating] = useState<number | null>(null);
   const [opinion, setOpinion] = useState('');
 
@@ -27,11 +29,11 @@ const CompletionDialog = ({ open, onClose, onConfirm, isLoading }: Props) => {
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
-      <DialogTitle>Mark as Completed</DialogTitle>
+      <DialogTitle>{t("markAsCompleted")}</DialogTitle>
       <DialogContent>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
           <Box>
-            <Typography id="rating-label" variant="body2" gutterBottom>Rating *</Typography>
+            <Typography id="rating-label" variant="body2" gutterBottom>{t("rating")}</Typography>
             <Rating
               aria-labelledby="rating-label"
               value={rating}
@@ -40,7 +42,7 @@ const CompletionDialog = ({ open, onClose, onConfirm, isLoading }: Props) => {
             />
           </Box>
           <TextField
-            label="Opinion (optional)"
+            label={t("opinionOptional")}
             multiline
             rows={3}
             value={opinion}
@@ -50,14 +52,14 @@ const CompletionDialog = ({ open, onClose, onConfirm, isLoading }: Props) => {
         </Box>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose} disabled={isLoading}>Cancel</Button>
+        <Button onClick={onClose} disabled={isLoading}>{t("cancel")}</Button>
         <Button
           variant="contained"
           color="success"
           onClick={handleConfirm}
           disabled={!rating || isLoading}
         >
-          {isLoading ? <CircularProgress size={18} color="inherit" /> : 'Confirm'}
+          {isLoading ? <CircularProgress size={18} color="inherit" /> : t("confirm")}
         </Button>
       </DialogActions>
     </Dialog>

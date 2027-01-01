@@ -10,6 +10,7 @@ import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { DiaryApiError, DiaryEntry, DiaryHistory, DiaryNode, getHistory, getToday, saveToday } from "../Services/api/diaryApi";
 import DiaryDocument from "../UI/DiaryDocument";
+import { useLanguage } from "../Services/Language";
 
 const emptyDocument: DiaryNode = { type: "doc", content: [{ type: "paragraph" }] };
 
@@ -19,12 +20,13 @@ function localDate(): string {
 }
 
 function message(error: unknown): string {
-  if (error instanceof DiaryApiError && error.status === 401) return "Your session has expired. Sign out and sign in again.";
-  if (error instanceof DiaryApiError && error.status === 413) return "This entry is too large to save.";
-  return "Could not access the diary. Please try again.";
+  if (error instanceof DiaryApiError && error.status === 401) return "yourSessionHasExpiredSignOutAndSignInAgain";
+  if (error instanceof DiaryApiError && error.status === 413) return "thisEntryIsTooLargeToSave";
+  return "couldNotAccessTheDiaryPleaseTryAgain";
 }
 
 const DiaryDashboard = () => {
+  const { t } = useLanguage();
   const [timeZone, setTimeZone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone);
   const [date, setDate] = useState("");
   const [version, setVersion] = useState<string | null>(null);
@@ -45,9 +47,15 @@ const DiaryDashboard = () => {
     })],
     content: emptyDocument,
     editable: false,
-    editorProps: { attributes: { "aria-label": "Today's diary entry", role: "textbox", "aria-multiline": "true" } },
+    editorProps: { attributes: { "aria-label": t("todaySDiaryEntry"), role: "textbox", "aria-multiline": "true" } },
     onUpdate: () => setSaved(false),
   });
+
+  useEffect(() => {
+    if (editor) editor.setOptions({
+      editorProps: { attributes: { "aria-label": t("todaySDiaryEntry"), role: "textbox", "aria-multiline": "true" } },
+    });
+  }, [editor, t]);
 
   const loadToday = useCallback(async () => {
     if (!editor) return;
@@ -92,7 +100,7 @@ const DiaryDashboard = () => {
     const checkDate = () => {
       if (localDate() !== date || Intl.DateTimeFormat().resolvedOptions().timeZone !== timeZone) {
         setNeedsReload(true);
-        setError("The date or time zone changed. Your draft is preserved; copy it before reloading today.");
+        setError("theDateOrTimeZoneChangedYourDraftIsPreservedCopyItBeforeReloadingToday");
       }
     };
     const timer = window.setInterval(checkDate, 30_000);
@@ -112,8 +120,8 @@ const DiaryDashboard = () => {
       if (err instanceof DiaryApiError && err.status === 409) {
         setNeedsReload(true);
         setError(err.code === "date_changed"
-          ? "The date changed. Your draft is preserved; copy it before reloading today."
-          : "This entry changed elsewhere. Your draft is preserved; copy it before reloading.");
+          ? "theDateChangedYourDraftIsPreservedCopyItBeforeReloadingToday"
+          : "thisEntryChangedElsewhereYourDraftIsPreservedCopyItBeforeReloading");
       } else {
         setError(message(err));
       }
@@ -127,12 +135,12 @@ const DiaryDashboard = () => {
       if (!editor || !navigator.clipboard) throw new Error();
       await navigator.clipboard.writeText(editor.getText({ blockSeparator: "\n\n" }));
     } catch {
-      setError("Could not copy the draft. Select and copy the text from the editor.");
+      setError("couldNotCopyTheDraftSelectAndCopyTheTextFromTheEditor");
     }
   };
 
   const reload = () => {
-    if (window.confirm("Reloading replaces the text in the editor. Copy your draft first if you need it.")) {
+    if (window.confirm(t("reloadingReplacesTheTextInTheEditorCopyYourDraftFirstIfYouNeedIt"))) {
       const currentZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
       if (currentZone !== timeZone) {
         setLoading(true);
@@ -150,39 +158,39 @@ const DiaryDashboard = () => {
 
   return (
     <Box>
-      <Typography variant="h5" component="h2">Today's entry{date ? ` - ${date}` : ""}</Typography>
-      {loading && <CircularProgress aria-label="Loading today’s entry" size={24} />}
-      {error && <Alert severity="error" sx={{ my: 2 }}>{error}</Alert>}
-      {saved && <Alert severity="success" sx={{ my: 2 }}>Entry saved.</Alert>}
+      <Typography variant="h5" component="h2">{t("todaySEntry")}{date ? ` - ${date}` : ""}</Typography>
+      {loading && <CircularProgress aria-label={t("loadingTodaysEntry")} size={24} />}
+      {error && <Alert severity="error" sx={{ my: 2 }}>{t(error)}</Alert>}
+      {saved && <Alert severity="success" sx={{ my: 2 }}>{t("entrySaved")}</Alert>}
       {needsReload && <Stack direction="row" spacing={1} sx={{ my: 1 }}>
-        <Button onClick={copyDraft}>Copy draft as text</Button>
-        <Button onClick={reload}>Reload today</Button>
+        <Button onClick={copyDraft}>{t("copyDraftAsText")}</Button>
+        <Button onClick={reload}>{t("reloadToday")}</Button>
       </Stack>}
-      {!loading && !date && <Button onClick={() => void loadToday()}>Retry loading today</Button>}
+      {!loading && !date && <Button onClick={() => void loadToday()}>{t("retryLoadingToday")}</Button>}
       <Stack direction="row" spacing={1} sx={{ my: 2, flexWrap: "wrap" }}>
-        <Button disabled={!editor || loading || saving || !date} onClick={() => editor?.chain().focus().toggleBold().run()} aria-pressed={editor?.isActive("bold") ?? false}>Bold</Button>
-        <Button disabled={!editor || loading || saving || !date} onClick={() => editor?.chain().focus().toggleItalic().run()} aria-pressed={editor?.isActive("italic") ?? false}>Italic</Button>
-        <Button disabled={!editor || loading || saving || !date} onClick={() => editor?.chain().focus().toggleBulletList().run()} aria-pressed={editor?.isActive("bulletList") ?? false}>Bullets</Button>
-        <Button disabled={!editor || loading || saving || !date} onClick={() => editor?.chain().focus().toggleOrderedList().run()} aria-pressed={editor?.isActive("orderedList") ?? false}>Numbered list</Button>
+        <Button disabled={!editor || loading || saving || !date} onClick={() => editor?.chain().focus().toggleBold().run()} aria-pressed={editor?.isActive("bold") ?? false}>{t("bold")}</Button>
+        <Button disabled={!editor || loading || saving || !date} onClick={() => editor?.chain().focus().toggleItalic().run()} aria-pressed={editor?.isActive("italic") ?? false}>{t("italic")}</Button>
+        <Button disabled={!editor || loading || saving || !date} onClick={() => editor?.chain().focus().toggleBulletList().run()} aria-pressed={editor?.isActive("bulletList") ?? false}>{t("bullets")}</Button>
+        <Button disabled={!editor || loading || saving || !date} onClick={() => editor?.chain().focus().toggleOrderedList().run()} aria-pressed={editor?.isActive("orderedList") ?? false}>{t("numberedList")}</Button>
       </Stack>
       <Box sx={{ border: 1, borderColor: "divider", borderRadius: 1, px: 2, minHeight: 160, "& .ProseMirror": { minHeight: 140, outline: "none" } }}>
         <EditorContent editor={editor} />
       </Box>
       <Button variant="contained" sx={{ mt: 2 }} disabled={!editor || !date || loading || saving || needsReload} onClick={handleSave}>
-        {saving ? "Saving..." : "Save entry"}
+        {t(saving ? "saving" : "saveEntry")}
       </Button>
 
       <Divider sx={{ my: 4 }} />
-      <Typography variant="h5" component="h2">Past entries</Typography>
-      {historyError && <Alert severity="error" sx={{ my: 2 }}>{historyError}</Alert>}
-      {!historyLoading && !historyError && history.length === 0 && <Typography>No past entries yet.</Typography>}
+      <Typography variant="h5" component="h2">{t("pastEntries")}</Typography>
+      {historyError && <Alert severity="error" sx={{ my: 2 }}>{t(historyError)}</Alert>}
+      {!historyLoading && !historyError && history.length === 0 && <Typography>{t("noPastEntriesYet")}</Typography>}
       {history.map(entry => <Box component="article" key={entry.date} sx={{ my: 3 }}>
         <Typography variant="h6" component="h3">{entry.date}</Typography>
         <DiaryDocument document={entry.document} />
       </Box>)}
-      {historyLoading && <CircularProgress aria-label="Loading past entries" size={24} />}
-      {!historyLoading && historyError && <Button onClick={() => void loadHistory(history.length ? cursor ?? undefined : undefined)}>Retry history</Button>}
-      {!historyLoading && !historyError && cursor && <Button onClick={() => void loadHistory(cursor)}>Load more</Button>}
+      {historyLoading && <CircularProgress aria-label={t("loadingPastEntries")} size={24} />}
+      {!historyLoading && historyError && <Button onClick={() => void loadHistory(history.length ? cursor ?? undefined : undefined)}>{t("retryHistory")}</Button>}
+      {!historyLoading && !historyError && cursor && <Button onClick={() => void loadHistory(cursor)}>{t("loadMore")}</Button>}
     </Box>
   );
 };

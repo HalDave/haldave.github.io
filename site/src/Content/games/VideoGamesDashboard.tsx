@@ -19,8 +19,10 @@ import { useAddCurrentGame } from '../../Services/hooks/games/useAddCurrentGame'
 import { useAddGame } from '../../Services/hooks/games/useAddGame';
 import { useCurrentGame } from '../../Services/hooks/games/useCurrentGame';
 import { useGames } from '../../Services/hooks/games/useGames';
+import { useLanguage } from '../../Services/Language';
 
 const VideoGamesDashboard = () => {
+  const { t } = useLanguage();
   const [gameInput, setGameInput] = useState('');
   const [tbpInput, setTbpInput] = useState('');
   const [status, setStatus] = useState<GameStatus>('Pending');
@@ -35,7 +37,7 @@ const VideoGamesDashboard = () => {
 
   return (
     <>
-      <Typography variant="h5" sx={{ mb: 2 }}>Currently playing</Typography>
+      <Typography variant="h5" sx={{ mb: 2 }}>{t("currentlyPlaying")}</Typography>
       {isLoadingCurrentGame ? (
         <CircularProgress />
       ) : currentGame ? (
@@ -52,18 +54,18 @@ const VideoGamesDashboard = () => {
 
       <Divider sx={{ my: 4 }} />
 
-      <Typography variant="h5" sx={{ mb: 2 }}>Add a game</Typography>
+      <Typography variant="h5" sx={{ mb: 2 }}>{t("addAGame")}</Typography>
       <TextField
         select
-        label="Status"
+        label={t("status")}
         value={status}
         onChange={(event) => setStatus(event.target.value as GameStatus)}
         sx={{ mb: 2, minWidth: 180 }}
       >
-        <MenuItem value="Playing">Playing</MenuItem>
-        <MenuItem value="Completed">Completed</MenuItem>
-        <MenuItem value="OnHold">On Hold</MenuItem>
-        <MenuItem value="Pending">Pending</MenuItem>
+        <MenuItem value="Playing">{t("playing")}</MenuItem>
+        <MenuItem value="Completed">{t("completed")}</MenuItem>
+        <MenuItem value="OnHold">{t("onHold")}</MenuItem>
+        <MenuItem value="Pending">{t("pending")}</MenuItem>
       </TextField>
       <GameSearchAutocomplete
         inputValue={tbpInput}
@@ -98,10 +100,10 @@ const VideoGamesDashboard = () => {
         </>
       )}
 
-      <FeedbackSnackbar open={gameSuccess} message="Game saved as currently playing!" severity="success" />
-      <FeedbackSnackbar open={Boolean(saveGameError)} message={saveGameError ?? ''} severity="error" autoHideDuration={4000} />
-      <FeedbackSnackbar open={tbpSuccess} message="Game added to the list!" severity="success" />
-      <FeedbackSnackbar open={Boolean(tbpError)} message={tbpError ?? ''} severity="error" autoHideDuration={4000} />
+      <FeedbackSnackbar open={gameSuccess} message={t("gameSavedAsCurrentlyPlaying")} severity="success" />
+      <FeedbackSnackbar open={Boolean(saveGameError)} message={saveGameError ? t(saveGameError) : ''} severity="error" autoHideDuration={4000} />
+      <FeedbackSnackbar open={tbpSuccess} message={t("gameAddedToTheList")} severity="success" />
+      <FeedbackSnackbar open={Boolean(tbpError)} message={tbpError ? t(tbpError) : ''} severity="error" autoHideDuration={4000} />
     </>
   );
 };

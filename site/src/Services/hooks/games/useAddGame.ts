@@ -38,14 +38,14 @@ export const useAddGame = () => {
         }
       );
       if (!res.ok) {
-        setError("Failed to save game");
+        setError("failedToSaveGame");
       } else {
         setSuccess(true);
         queryClient.invalidateQueries("currentGame");
         queryClient.invalidateQueries("Hobbies");
       }
     } catch {
-      setError("Connection error");
+      setError("connectionError");
     } finally {
       setIsLoading(false);
     }

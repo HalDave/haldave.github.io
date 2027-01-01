@@ -30,13 +30,13 @@ export const useUpdateGameStatus = () => {
         }
       );
       if (!res.ok) {
-        setError("Failed to update status");
+        setError("failedToUpdateStatus");
       } else {
         queryClient.invalidateQueries("currentGame");
         queryClient.invalidateQueries("Hobbies");
       }
     } catch {
-      setError("Connection error");
+      setError("connectionError");
     } finally {
       setIsLoading(false);
     }

@@ -30,13 +30,13 @@ export const useUpdateBookStatus = () => {
         }
       );
       if (!res.ok) {
-        setError("Failed to update status");
+        setError("failedToUpdateStatus");
       } else {
         queryClient.invalidateQueries("currentRead");
         queryClient.invalidateQueries("Hobbies");
       }
     } catch {
-      setError("Connection error");
+      setError("connectionError");
     } finally {
       setIsLoading(false);
     }

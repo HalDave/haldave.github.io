@@ -15,8 +15,10 @@ import StarBorderIcon from "@mui/icons-material/StarBorder";
 import Dialog from "@mui/material/Dialog";
 import useScreenSize from "../../Services/ScreenSize";
 import styles from "./GridItem.module.css";
+import { useLanguage } from "../../Services/Language";
 
 const GridItem = ({ item }: { item: ItemProps }) => {
+  const { t } = useLanguage();
   const { isMobile } = useScreenSize();
   const [expanded, setExpanded] = useState(false);
 
@@ -30,7 +32,7 @@ const GridItem = ({ item }: { item: ItemProps }) => {
         onClick={handleExpandClick}
         role="button"
         tabIndex={0}
-        aria-label={`View details for ${item.title}`}
+        aria-label={t("viewDetailsForTitle", { title: item.title })}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
@@ -72,7 +74,7 @@ const GridItem = ({ item }: { item: ItemProps }) => {
           <CardHeader
             title={item.title}
             action={
-              <IconButton aria-label="close" onClick={handleExpandClick}>
+              <IconButton aria-label={t("close")} onClick={handleExpandClick}>
                 <Close />
               </IconButton>
             }

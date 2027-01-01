@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import Login from "../Content/Login";
+import { useLanguage } from "../Services/Language";
 
 const TOKEN_KEY = "dashboard_token";
 
@@ -10,6 +11,7 @@ interface ProtectedRouteProps {
 }
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
+  const { t } = useLanguage();
   const [token, setToken] = useState<string | null>(
     sessionStorage.getItem(TOKEN_KEY)
   );
@@ -34,10 +36,10 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
         sessionStorage.removeItem(TOKEN_KEY);
         setToken(null);
       } else if (!res.ok) {
-        setError("Could not verify your session.");
+        setError("couldNotVerifyYourSession");
       }
     }).catch(() => {
-      if (active) setError("Could not verify your session.");
+      if (active) setError("couldNotVerifyYourSession");
     }).finally(() => {
       if (active) setChecking(false);
     });
@@ -61,22 +63,22 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
       setToken(null);
       setError(null);
     } catch {
-      setError("Could not sign out. Please try again.");
+      setError("couldNotSignOutPleaseTryAgain");
     }
   };
 
-  if (checking) return <Typography>Checking session...</Typography>;
+  if (checking) return <Typography>{t("checkingSession")}</Typography>;
 
   if (error) {
-    return <><Typography role="alert">{error}</Typography><Button onClick={() => setRetry(retry + 1)}>Retry</Button>
-      <Button onClick={handleLogout}>Sign out</Button></>;
+    return <><Typography role="alert">{t(error)}</Typography><Button onClick={() => setRetry(retry + 1)}>{t("retry")}</Button>
+      <Button onClick={handleLogout}>{t("signOut")}</Button></>;
   }
 
   if (!token) {
     return <Login onSuccess={handleSuccess} />;
   }
 
-  return <><Button onClick={handleLogout}>Sign out</Button>{children}</>;
+  return <><Button onClick={handleLogout}>{t("signOut")}</Button>{children}</>;
 };
 
 export default ProtectedRoute;

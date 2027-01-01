@@ -4,6 +4,8 @@ import userEvent from "@testing-library/user-event";
 import DiaryDashboard from "./DiaryDashboard";
 import Dashboard from "./Dashboard";
 import ProtectedRoute from "../UI/ProtectedRoute";
+import { LanguageProvider } from "../Services/Language";
+import TopBar from "../UI/TopBar";
 
 jest.mock("./books/BooksDashboard", () => () => <div>Books dashboard</div>);
 jest.mock("./games/VideoGamesDashboard", () => () => <div>Games dashboard</div>);
@@ -20,10 +22,41 @@ const response = (data: unknown, status = 200) =>
   ({ ok: status >= 200 && status < 300, status, json: async () => data } as Response);
 
 afterEach(() => {
+  document.cookie = "language=; Max-Age=0; Path=/";
   sessionStorage.clear();
   localStorage.clear();
   jest.restoreAllMocks();
   jest.useRealTimers();
+});
+
+test("changing language preserves the diary draft without refetching", async () => {
+  const fetchMock = jest.spyOn(global, "fetch").mockImplementation(async input =>
+    String(input).includes("/history")
+      ? response({ entries: [], continuationToken: null })
+      : response({ date: today(), entry: { date: today(), document: richDocument, version: "v1" } })
+  );
+  render(<LanguageProvider><TopBar onClick={() => {}} /><DiaryDashboard /></LanguageProvider>);
+  await waitFor(() => expect(screen.getByRole("textbox", { name: "Today's diary entry" })).toHaveTextContent("Private words"));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Save entry" })).toBeEnabled());
+  const editor = screen.getByRole("textbox", { name: "Today's diary entry" });
+  act(() => {
+    editor.focus();
+    const range = document.createRange();
+    range.selectNodeContents(editor);
+    range.collapse(false);
+    window.getSelection()?.removeAllRanges();
+    window.getSelection()?.addRange(range);
+    userEvent.type(editor, " unsaved", { skipClick: true });
+  });
+  expect(editor).toHaveTextContent("unsaved");
+  const calls = fetchMock.mock.calls.length;
+  fireEvent.mouseDown(screen.getByRole("combobox", { name: "Language" }));
+  fireEvent.click(screen.getByRole("option", { name: "Català" }));
+  await waitFor(() => expect(screen.getByRole("textbox", { name: "Entrada del diari d'avui" })).toBe(editor));
+  expect(editor).toHaveTextContent("Private words");
+  expect(editor).toHaveTextContent("unsaved");
+  expect(fetchMock).toHaveBeenCalledTimes(calls);
+  expect(screen.getByRole("button", { name: "Desa l'entrada" })).toBeInTheDocument();
 });
 
 test("loads and saves formatted today content, with read-only history", async () => {

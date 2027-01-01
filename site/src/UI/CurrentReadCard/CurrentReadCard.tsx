@@ -9,8 +9,10 @@ import CircularProgress from '@mui/material/CircularProgress';
 import { ItemProps } from '../../Types/types';
 import { useUpdateBookStatus } from '../../Services/hooks/books/useUpdateBookStatus';
 import CompletionDialog from '../CompletionDialog/CompletionDialog';
+import { useLanguage } from '../../Services/Language';
 
 const CurrentReadCard = ({ item }: { item: ItemProps }) => {
+  const { t } = useLanguage();
   const { updateStatus, isLoading } = useUpdateBookStatus();
   const [completionOpen, setCompletionOpen] = useState(false);
 
@@ -20,7 +22,7 @@ const CurrentReadCard = ({ item }: { item: ItemProps }) => {
         <CardMedia component="img" image={item.image} alt={item.title} />
       )}
       <CardContent>
-        <Typography variant="subtitle2" color="text.secondary">Currently reading</Typography>
+        <Typography variant="subtitle2" color="text.secondary">{t("currentlyReading")}</Typography>
         <Typography variant="h6">{item.title}</Typography>
         {item.author && (
           <Typography variant="body2" color="text.secondary">{item.author}</Typography>
@@ -34,7 +36,7 @@ const CurrentReadCard = ({ item }: { item: ItemProps }) => {
           disabled={isLoading}
           onClick={() => setCompletionOpen(true)}
         >
-          {isLoading ? <CircularProgress size={16} color="inherit" /> : 'Completed'}
+          {isLoading ? <CircularProgress size={16} color="inherit" /> : t("completed")}
         </Button>
         <Button
           size="small"
@@ -43,7 +45,7 @@ const CurrentReadCard = ({ item }: { item: ItemProps }) => {
           disabled={isLoading}
           onClick={() => updateStatus(item.id, 'OnHold')}
         >
-          On Hold
+          {t("onHold")}
         </Button>
       </CardActions>
       <CompletionDialog

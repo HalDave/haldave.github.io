@@ -2,6 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import BooksDashboard from './books/BooksDashboard';
 import VideoGamesDashboard from './games/VideoGamesDashboard';
+import { LanguageProvider } from '../Services/Language';
 
 const mockAddBook = jest.fn();
 const mockAddGame = jest.fn();
@@ -57,4 +58,14 @@ test.each([
   fireEvent.click(screen.getByText(`Select ${kind}`));
   fireEvent.click(screen.getByText('Confirm completion'));
   expect(add).toHaveBeenLastCalledWith(item, 'Completed', 8, 'Great');
+});
+
+test('translated status labels retain the API status values', () => {
+  document.cookie = 'language=ca; Path=/';
+  render(<LanguageProvider><BooksDashboard /></LanguageProvider>);
+  fireEvent.mouseDown(screen.getByLabelText('Estat'));
+  fireEvent.click(screen.getByRole('option', { name: 'En pausa' }));
+  fireEvent.click(screen.getByText('Select book'));
+  expect(mockAddBook).toHaveBeenLastCalledWith(mockBook, 'OnHold');
+  document.cookie = 'language=; Max-Age=0; Path=/';
 });

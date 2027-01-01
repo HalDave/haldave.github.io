@@ -25,7 +25,7 @@ Pushing to `main` triggers `.github/workflows/main.yml`: `npm ci && npm run buil
 - `src/index.js` wraps `<App />` in **`HashRouter`** (required for GitHub Pages; URLs are `#/work`, etc.). Routes are declared in `src/App/App.tsx`; nav entries (icon/link/title) come from `getPage()` in `src/Services/PageService.tsx` — adding a page means updating both.
 - `App.tsx` also owns the `QueryClientProvider` (`Services/api/ItemsQueryClient.tsx`, `staleTime` 60s) and picks the MUI light/dark theme from `useThemeDetector` (OS preference).
 - Folders: `Content/` = page-level components (books/games dashboards & collections under subfolders), `UI/` = reusable components (each in its own folder, with optional `*.module.css`), `Services/hooks/` = all data access, `Types/types.ts` = shared types.
-- **Dashboard auth**: `/dashboard` is wrapped in `ProtectedRoute`, which shows `Login` until a JWT is in `sessionStorage` under key `dashboard_token`. The token is obtained via `useLogin` (`POST /auth/login`).
+- **Dashboard auth**: `/dashboard` is wrapped in `ProtectedRoute`, which validates the JWT in `sessionStorage` (`dashboard_token`) with `GET /auth/session`. `Login` sends the password and authenticator code via `useLogin` (`POST /auth/login`); sign-out calls `POST /auth/logout` to revoke the session.
 
 ## Data-fetching conventions
 

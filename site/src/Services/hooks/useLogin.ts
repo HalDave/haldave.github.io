@@ -4,7 +4,7 @@ export const useLogin = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const login = async (password: string): Promise<string | null> => {
+  const login = async (password: string, code: string): Promise<string | null> => {
     setIsLoading(true);
     setError(null);
     try {
@@ -13,11 +13,11 @@ export const useLogin = () => {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ password }),
+          body: JSON.stringify({ password, code }),
         }
       );
       if (!res.ok) {
-        setError("Invalid password");
+        setError(res.status === 429 ? "Too many attempts. Try again later." : "Sign-in failed. Check your password and code.");
         return null;
       }
       const { token } = await res.json();

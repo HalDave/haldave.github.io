@@ -12,11 +12,12 @@ interface LoginProps {
 
 const Login: React.FC<LoginProps> = ({ onSuccess }) => {
   const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
   const { login, isLoading, error } = useLogin();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const token = await login(password);
+    const token = await login(password, code);
     if (token) onSuccess(token);
   };
 
@@ -45,11 +46,18 @@ const Login: React.FC<LoginProps> = ({ onSuccess }) => {
         error={!!error}
         helperText={error ?? " "}
       />
+      <TextField
+        label="Authenticator code"
+        value={code}
+        onChange={(e) => setCode(e.target.value)}
+        inputProps={{ inputMode: "numeric", autoComplete: "one-time-code", maxLength: 6 }}
+        fullWidth
+      />
       <Button
         type="submit"
         variant="contained"
         fullWidth
-        disabled={isLoading || !password}
+        disabled={isLoading || !password || !/^\d{6}$/.test(code)}
       >
         {isLoading ? <CircularProgress size={22} color="inherit" /> : "Sign in"}
       </Button>

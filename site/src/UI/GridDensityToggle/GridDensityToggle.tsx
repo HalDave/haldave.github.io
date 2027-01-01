@@ -2,8 +2,8 @@ import React from 'react';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Tooltip from '@mui/material/Tooltip';
-import ViewModuleIcon from '@mui/icons-material/ViewModule';
-import ViewComfyIcon from '@mui/icons-material/ViewComfy';
+import GridViewIcon from '@mui/icons-material/GridView';
+import AppsIcon from '@mui/icons-material/Apps';
 import { GridDensity } from '../../Types/types';
 
 interface Props {
@@ -26,12 +26,12 @@ const GridDensityToggle = ({ density, onChange }: Props) => {
     >
       <ToggleButton value="comfortable" aria-label="Comfortable view">
         <Tooltip title="Comfortable">
-          <ViewModuleIcon fontSize="small" />
+          <GridViewIcon fontSize="small" />
         </Tooltip>
       </ToggleButton>
       <ToggleButton value="compact" aria-label="Compact view">
         <Tooltip title="Compact">
-          <ViewComfyIcon fontSize="small" />
+          <AppsIcon fontSize="small" />
         </Tooltip>
       </ToggleButton>
     </ToggleButtonGroup>

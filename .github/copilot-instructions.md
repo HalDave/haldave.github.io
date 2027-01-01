@@ -26,6 +26,7 @@ Pushing to `main` triggers `.github/workflows/main.yml`: `npm ci && npm run buil
 - `App.tsx` also owns the `QueryClientProvider` (`Services/api/ItemsQueryClient.tsx`, `staleTime` 60s) and picks the MUI light/dark theme from `useThemeDetector` (OS preference).
 - Folders: `Content/` = page-level components (books/games dashboards & collections under subfolders), `UI/` = reusable components (each in its own folder, with optional `*.module.css`), `Services/hooks/` = all data access, `Types/types.ts` = shared types.
 - **Dashboard auth**: `/dashboard` is wrapped in `ProtectedRoute`, which validates the JWT in `sessionStorage` (`dashboard_token`) with `GET /auth/session`. `Login` sends the password and authenticator code via `useLogin` (`POST /auth/login`); sign-out calls `POST /auth/logout` to revoke the session.
+- **Diary**: the authenticated dashboard's Diary tab uses `Services/api/diaryApi.ts` and private backend `/diary` routes. Its rich-text document is validated server-side and rendered through React elements, never arbitrary HTML. Diary contents stay in component memory, not browser storage or the shared query cache; logout unmounts the dashboard. Preserve drafts on conflicts and local-date changes.
 
 ## Data-fetching conventions
 

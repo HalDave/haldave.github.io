@@ -50,7 +50,7 @@ test("changing language preserves the diary draft without refetching", async () 
   });
   expect(editor).toHaveTextContent("unsaved");
   const calls = fetchMock.mock.calls.length;
-  fireEvent.mouseDown(screen.getByRole("combobox", { name: "Language" }));
+  fireEvent.mouseDown(screen.getByRole("combobox", { name: "Language: English" }));
   fireEvent.click(screen.getByRole("option", { name: "Català" }));
   await waitFor(() => expect(screen.getByRole("textbox", { name: "Entrada del diari d'avui" })).toBe(editor));
   expect(editor).toHaveTextContent("Private words");
